@@ -1,0 +1,1 @@
+"""Domain model representing a gym member and membership status."""

@@ -1,0 +1,4 @@
+member_id,full_name,plan_type,expiry_date,is_active
+M001,Aarav Menon,Monthly,2027-03-31,True
+M002,Diya Nair,Quarterly,2027-06-30,True
+M003,Rohan Kulkarni,Monthly,2025-12-01,False

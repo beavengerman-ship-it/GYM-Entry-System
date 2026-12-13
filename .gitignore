@@ -1,0 +1,18 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Testing / editor / LaTeX build artifacts
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+.DS_Store

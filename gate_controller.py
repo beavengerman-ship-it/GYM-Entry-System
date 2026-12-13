@@ -1,0 +1,1 @@
+"""Controller managing gym entry, exit, capacity checks, and gate state."""

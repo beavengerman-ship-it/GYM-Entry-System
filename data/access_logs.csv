@@ -1,0 +1,3 @@
+timestamp,member_id,pass_code,action,status
+2026-12-13 08:15:00,M001,PASS-1001,ENTRY,GRANTED
+2026-12-13 09:30:00,M001,PASS-1001,EXIT,GRANTED

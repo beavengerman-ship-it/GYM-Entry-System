@@ -1,0 +1,1 @@
+"""Domain model representing a time-bound phone entry pass for a member."""
