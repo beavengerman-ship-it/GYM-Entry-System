@@ -53,7 +53,8 @@ class GateController:
         if phone_pass.member_id != member.member_id:
             self.gate_status = "LOCKED"
             raise InvalidScanStateError(
-                f"Pass {phone_pass.pass_id} does not belong to {member.member_id}."
+                f"Pass {phone_pass.pass_id} does not belong to "
+                f"{member.member_id}."
             )
 
         phone_pass.validate_pass(scanned_code, as_of=check_time)
@@ -74,7 +75,8 @@ class GateController:
         self.gate_status = "UNLOCKED"
         return (
             f"ENTRY GRANTED at {self.gate_id} for {member.full_name} "
-            f"({member.member_id}). Occupancy: {self.get_occupancy_count()}/{self.max_capacity}."
+            f"({member.member_id}). Occupancy: "
+            f"{self.get_occupancy_count()}/{self.max_capacity}."
         )
 
     def process_exit(self, member_id: str) -> str:

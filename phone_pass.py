@@ -8,7 +8,7 @@ from exceptions import ExpiredPassError, InvalidPassError
 
 
 class PhonePass:
-    """Represents a digital/phone pass used to authorize entry at a gym gate."""
+    """Digital/phone pass used to authorize entry at a gym gate."""
 
     def __init__(
         self,
@@ -28,7 +28,11 @@ class PhonePass:
         self.member_id = member_id.strip()
         self.expires_at = expires_at
         self.is_active = bool(is_active)
-        self.pass_code = pass_code.strip() if pass_code.strip() else self.generate_pass_code()
+        self.pass_code = (
+            pass_code.strip()
+            if pass_code.strip()
+            else self.generate_pass_code()
+        )
 
     def generate_pass_code(self, prefix: str = "PASS", length: int = 6) -> str:
         """Generate a new pass code and activate the pass."""
@@ -41,18 +45,22 @@ class PhonePass:
         return self.pass_code
 
     def is_expired(self, as_of: datetime | None = None) -> bool:
-        """Return True if the pass has reached or passed its expiration time."""
+        """Return True if the pass has reached expiration."""
         current_time = as_of or datetime.now()
         return current_time >= self.expires_at
 
     def validate_pass(self, code: str, as_of: datetime | None = None) -> bool:
-        """Validate pass code, active status, and expiration; raise on failure."""
+        """Validate pass code, status, and expiration."""
         if not self.is_active:
-            raise InvalidPassError(f"Pass {self.pass_id} is inactive or revoked.")
+            raise InvalidPassError(
+                f"Pass {self.pass_id} is inactive or revoked."
+            )
         if code.strip() != self.pass_code:
             raise InvalidPassError("Scanned pass code does not match.")
         if self.is_expired(as_of=as_of):
-            raise ExpiredPassError(f"Pass {self.pass_id} expired at {self.expires_at}.")
+            raise ExpiredPassError(
+                f"Pass {self.pass_id} expired at {self.expires_at}."
+            )
         return True
 
     def revoke_pass(self) -> None:

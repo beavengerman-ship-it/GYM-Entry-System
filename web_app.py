@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import secrets
 from urllib.parse import parse_qs, urlparse
 
-from auth_service import GymAccessService
+from auth_service import GymAccessService, build_pass_qr_svg
 from exceptions import GymSystemError
 
 
@@ -62,8 +62,6 @@ class GymWebHandler(BaseHTTPRequestHandler):
         if active_section not in VALID_SECTIONS:
             active_section = "entry"
 
-        from auth_service import build_pass_qr_svg
-
         if role in {"admin", "member"}:
             records_scope, visible_passes, visible_logs = (
                 SERVICE.get_scoped_records(session)
@@ -84,7 +82,8 @@ class GymWebHandler(BaseHTTPRequestHandler):
         pass_rows = "".join(
             f"<tr><td>{escape(p.member_id)}</td>"
             f"<td><code>{escape(p.pass_code)}</code></td>"
-            f"<td>{build_pass_qr_svg(f'{p.pass_code}|{p.member_id}', 72)}</td>"
+            f"<td>{build_pass_qr_svg(f'{p.pass_code}|{p.member_id}', 72)}"
+            f"</td>"
             f"<td>{p.expires_at.strftime('%Y-%m-%d %H:%M:%S')}</td></tr>"
             for p in visible_passes
         )
@@ -95,7 +94,8 @@ class GymWebHandler(BaseHTTPRequestHandler):
     <div class="pass-preview">
       <div>
         <div class="pass-label">Latest Generated Pass</div>
-        <div class="pass-code"><code>{escape(SERVICE.last_issued_code)}</code></div>
+        <div class="pass-code">
+        <code>{escape(SERVICE.last_issued_code)}</code></div>
       </div>
       <div>{SERVICE.last_issued_qr}</div>
     </div>"""
@@ -136,14 +136,14 @@ class GymWebHandler(BaseHTTPRequestHandler):
         if role in {"admin", "member"}:
             records_tab = (
                 '<button type="button" class="tab-btn" data-target="records" '
-                'onclick="openSection(\'records\')">Passes &amp; Logs</button>'
+                'onclick="openSection(\'records\')">Passes & Logs</button>'
             )
 
         register_panel = ""
         if role == "admin":
             register_panel = """
   <div id="panel-register" class="section-panel">
-    <h2>Admin: Register Member &amp; Create Single Login</h2>
+    <h2>Admin: Register Member & Create Single Login</h2>
     <form method="post" action="/register">
       <label>Member ID</label>
       <input name="member_id" placeholder="e.g. M004" required>
@@ -161,7 +161,9 @@ class GymWebHandler(BaseHTTPRequestHandler):
       <input name="login_username" placeholder="e.g. m004_user" required>
       <label>Member Password</label>
       <input name="login_password" type="password" required>
-      <button type="submit" class="action-btn">Create Member &amp; Login</button>
+      <button type="submit" class="action-btn">
+      Create Member & Login
+      </button>
     </form>
   </div>"""
 
@@ -175,7 +177,7 @@ class GymWebHandler(BaseHTTPRequestHandler):
       <input name="member_id" placeholder="e.g. M001" required>
       <label>Valid Duration (Hours)</label>
       <input name="hours" type="number" value="2" min="1" max="24" required>
-      <button type="submit" class="action-btn">Generate Pass &amp; QR</button>
+      <button type="submit" class="action-btn">Generate Pass & QR</button>
     </form>
     {latest_pass_box}
   </div>"""
@@ -188,7 +190,9 @@ class GymWebHandler(BaseHTTPRequestHandler):
       <input name="member_id" value="{escape(actor_id)}" readonly>
       <label>Valid Duration (Hours)</label>
       <input name="hours" type="number" value="2" min="1" max="24" required>
-      <button type="submit" class="action-btn">Generate My Pass &amp; QR</button>
+      <button type="submit" class="action-btn">
+      Generate My Pass & QR
+      </button>
     </form>
     {latest_pass_box}
   </div>"""
@@ -200,12 +204,18 @@ class GymWebHandler(BaseHTTPRequestHandler):
     <h2>{escape(records_scope)}</h2>
     <h3>Active Passes</h3>
     <table>
-      <tr><th>Member ID</th><th>Pass Code</th><th>QR Code</th><th>Expires</th></tr>
+      <tr>
+      <th>Member ID</th><th>Pass Code</th>
+      <th>QR Code</th><th>Expires</th>
+      </tr>
       {pass_rows or '<tr><td colspan="4">No passes found.</td></tr>'}
     </table>
     <h3>Access Logs</h3>
     <table>
-      <tr><th>Timestamp</th><th>Member</th><th>Pass</th><th>Action</th><th>Status</th></tr>
+      <tr>
+      <th>Timestamp</th><th>Member</th><th>Pass</th>
+      <th>Action</th><th>Status</th>
+      </tr>
       {log_rows or '<tr><td colspan="5">No logs found.</td></tr>'}
     </table>
   </div>"""
@@ -344,18 +354,22 @@ class GymWebHandler(BaseHTTPRequestHandler):
   <h1>Gym Phone Entry System ({escape(SERVICE.gate.gate_id)})</h1>
   <div class="top-bar">
     <div>
-      <b>Gate:</b> {escape(SERVICE.gate.gate_status)} &nbsp;|&nbsp;
-      <b>Occupancy:</b> {SERVICE.gate.get_occupancy_count()}/{SERVICE.gate.max_capacity}
-      &nbsp;|&nbsp; <b>Inside:</b> {escape(checked_in)}
+      <b>Gate:</b> {escape(SERVICE.gate.gate_status)}  | 
+      <b>Occupancy:</b>
+      {SERVICE.gate.get_occupancy_count()}/{SERVICE.gate.max_capacity}
+       |  <b>Inside:</b> {escape(checked_in)}
     </div>
     <div>{auth_badge}{logout_html}</div>
   </div>
   <div class="banner">{escape(SERVICE.banner)}</div>
 
   <div class="nav-tabs">
-    <button type="button" class="tab-btn" data-target="entry" onclick="openSection('entry')">Entry Scan</button>
-    <button type="button" class="tab-btn" data-target="exit" onclick="openSection('exit')">Exit Scan</button>
-    <button type="button" class="tab-btn" data-target="login" onclick="openSection('login')">Account Login</button>
+    <button type="button" class="tab-btn" data-target="entry"
+    onclick="openSection('entry')">Entry Scan</button>
+    <button type="button" class="tab-btn" data-target="exit"
+    onclick="openSection('exit')">Exit Scan</button>
+    <button type="button" class="tab-btn" data-target="login"
+    onclick="openSection('login')">Account Login</button>
     {register_tab}
     {issue_tab}
     {records_tab}
@@ -384,8 +398,12 @@ class GymWebHandler(BaseHTTPRequestHandler):
     <form method="post" action="/login">
       <label>Role</label>
       <select name="role">
-        <option value="member">Member (Own Passes, Logs &amp; Pass Issue)</option>
-        <option value="admin">Admin (Register Members &amp; Daily Audit)</option>
+        <option value="member">
+        Member (Own Passes, Logs & Pass Issue)
+        </option>
+        <option value="admin">
+        Admin (Register Members & Daily Audit)
+        </option>
       </select>
       <label>Username / Admin ID</label>
       <input name="username" placeholder="e.g. m001_user or ADMIN01" required>

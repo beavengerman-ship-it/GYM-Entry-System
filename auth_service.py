@@ -97,7 +97,9 @@ class GymAccessService:
 
     def __init__(self, max_capacity: int = 50) -> None:
         self.storage = StorageManager()
-        self.gate = GateController(gate_id="GATE-01", max_capacity=max_capacity)
+        self.gate = GateController(
+            gate_id="GATE-01", max_capacity=max_capacity
+        )
         self.members: dict[str, Member] = {}
         self.passes_by_code: dict[str, PhonePass] = {}
         self.admin_accounts: dict[str, str] = {"ADMIN01": "admin123"}
@@ -158,7 +160,9 @@ class GymAccessService:
         login_password: str,
     ) -> Member:
         if not actor or actor.get("role") != "admin":
-            raise GymSystemError("Unauthorized: Only admins can register members.")
+            raise GymSystemError(
+                "Unauthorized: Only admins can register members."
+            )
 
         mid = member_id.strip().upper()
         name = full_name.strip()
@@ -189,7 +193,10 @@ class GymAccessService:
         return member
 
     def issue_pass(
-        self, actor: dict[str, str] | None, requested_member_id: str, hours: int
+        self,
+        actor: dict[str, str] | None,
+        requested_member_id: str,
+        hours: int,
     ) -> PhonePass:
         if not actor or actor.get("role") not in {"admin", "member"}:
             raise GymSystemError(
@@ -247,10 +254,14 @@ class GymAccessService:
         mid = member_id.strip().upper()
         try:
             msg = self.gate.process_exit(mid)
-            self.storage.record_access_event(mid, "EXIT-SCAN", "EXIT", "GRANTED")
+            self.storage.record_access_event(
+                mid, "EXIT-SCAN", "EXIT", "GRANTED"
+            )
             return msg
         except GymSystemError as exc:
-            self.storage.record_access_event(mid, "EXIT-SCAN", "EXIT", "DENIED")
+            self.storage.record_access_event(
+                mid, "EXIT-SCAN", "EXIT", "DENIED"
+            )
             raise exc
 
     def get_scoped_records(

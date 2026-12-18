@@ -9,7 +9,7 @@ from member import Member
 
 
 class StorageManager:
-    """Reads and writes gym member records and gate access logs via CSV files."""
+    """Reads and writes member records and access logs via CSV."""
 
     MEMBER_COLUMNS = [
         "member_id",
@@ -38,18 +38,25 @@ class StorageManager:
     def load_members(self) -> list[Member]:
         """Load Member objects from the members CSV file."""
         if not self.members_file.exists():
-            raise GymSystemError(f"Members file not found: {self.members_file}")
+            raise GymSystemError(
+                f"Members file not found: {self.members_file}"
+            )
 
         members: list[Member] = []
         try:
-            with self.members_file.open(mode="r", newline="", encoding="utf-8") as handle:
+            with (
+                self.members_file.open(
+                    mode="r", newline="", encoding="utf-8"
+                ) as handle
+            ):
                 reader = csv.DictReader(handle)
                 for row_num, row in enumerate(reader, start=2):
                     try:
                         members.append(Member.from_dict(row))
                     except (KeyError, ValueError) as exc:
                         raise GymSystemError(
-                            f"Invalid data in {self.members_file} at line {row_num}: {exc}"
+                            f"Invalid data in {self.members_file} "
+                            f"at line {row_num}: {exc}"
                         ) from exc
         except OSError as exc:
             raise GymSystemError(
@@ -62,7 +69,11 @@ class StorageManager:
         """Write all Member objects to the members CSV file."""
         try:
             self.members_file.parent.mkdir(parents=True, exist_ok=True)
-            with self.members_file.open(mode="w", newline="", encoding="utf-8") as handle:
+            with (
+                self.members_file.open(
+                    mode="w", newline="", encoding="utf-8"
+                ) as handle
+            ):
                 writer = csv.DictWriter(handle, fieldnames=self.MEMBER_COLUMNS)
                 writer.writeheader()
                 for member in members:
@@ -89,8 +100,15 @@ class StorageManager:
         }
         try:
             self.logs_file.parent.mkdir(parents=True, exist_ok=True)
-            file_exists = self.logs_file.exists() and self.logs_file.stat().st_size > 0
-            with self.logs_file.open(mode="a", newline="", encoding="utf-8") as handle:
+            file_exists = (
+                self.logs_file.exists()
+                and self.logs_file.stat().st_size > 0
+            )
+            with (
+                self.logs_file.open(
+                    mode="a", newline="", encoding="utf-8"
+                ) as handle
+            ):
                 writer = csv.DictWriter(handle, fieldnames=self.LOG_COLUMNS)
                 if not file_exists:
                     writer.writeheader()
@@ -108,7 +126,11 @@ class StorageManager:
             return []
 
         try:
-            with self.logs_file.open(mode="r", newline="", encoding="utf-8") as handle:
+            with (
+                self.logs_file.open(
+                    mode="r", newline="", encoding="utf-8"
+                ) as handle
+            ):
                 reader = csv.DictReader(handle)
                 return [dict(row) for row in reader]
         except OSError as exc:

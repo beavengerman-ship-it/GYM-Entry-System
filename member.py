@@ -30,14 +30,16 @@ class Member:
         self.is_active = bool(is_active)
 
     def is_membership_valid(self, as_of_date: date | None = None) -> bool:
-        """Return True if the member is active and membership has not expired."""
+        """Return True if active and membership has not expired."""
         check_date = as_of_date or date.today()
         return self.is_active and self.expiry_date >= check_date
 
     def renew_membership(self, days: int) -> date:
         """Extend the membership expiry date by a positive number of days."""
         if days <= 0:
-            raise ValueError("Renewal duration must be greater than zero days.")
+            raise ValueError(
+                "Renewal duration must be greater than zero days."
+            )
         base_date = max(self.expiry_date, date.today())
         self.expiry_date = base_date + timedelta(days=days)
         self.is_active = True

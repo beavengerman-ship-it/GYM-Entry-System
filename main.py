@@ -101,7 +101,8 @@ class GymCLI:
             print("  None")
         for entry in reversed(logs[-15:]):
             print(
-                f"  [{entry.get('timestamp')}] Member={entry.get('member_id')} | "
+                f"  [{entry.get('timestamp')}] "
+                f"Member={entry.get('member_id')} | "
                 f"Pass={entry.get('pass_code')} | {entry.get('action')} -> "
                 f"{entry.get('status')}"
             )
